@@ -1,21 +1,18 @@
 package com.mahghuuuls.wizardryspellwheel.client;
 
 import com.mahghuuuls.radiality.api.Radiality;
-import com.mahghuuuls.radiality.api.WheelEntry;
 import com.mahghuuuls.radiality.api.WheelPress;
 import com.mahghuuuls.wizardryspellwheel.SelectorProxy;
+import com.mahghuuuls.wizardryspellwheel.SlotCooldowns;
 import com.mahghuuuls.wizardryspellwheel.WandView;
 import com.mahghuuuls.wizardryspellwheel.network.SelectorChannel;
 import com.mahghuuuls.wizardryspellwheel.network.SelectorChannel.Refresh;
-import electroblob.wizardry.registry.Spells;
 import electroblob.wizardry.spell.Spell;
-import java.util.ArrayList;
+import electroblob.wizardry.util.WandHelper;
 import java.util.Arrays;
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.network.NetHandlerPlayClient;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.INetHandler;
@@ -47,6 +44,8 @@ public final class ClientSelector extends SelectorProxy {
         private boolean retired;
         final Spell[] spells;
         final long generation;
+        final SlotCooldowns cooldowns = new SlotCooldowns();
+        int selected;
 
         View(EntityPlayerSP player, int position, long generation) {
             this.player=player; this.world=player.world; this.position=position; this.generation=generation;
@@ -105,7 +104,13 @@ public final class ClientSelector extends SelectorProxy {
                     // Apply the authoritative snapshot and attach its generation in the same client task.
                     peer.handleSetSlot(new SPacketSetSlot(-2,msg.position,msg.stack));
                     granted=new View(game.player,msg.position,msg.generation);
+                    granted.cooldowns.reset(WandHelper.getCooldowns(msg.stack));
+                    granted.selected = WandView.selectedIndex(msg.stack);
                     pending=null;
+                } else if (msg.kind == Refresh.PRESENTATION && granted != null && granted.generation == msg.generation
+                        && granted.matches(game)) {
+                    granted.cooldowns.reset(msg.cooldowns);
+                    granted.selected = msg.selected;
                 } else if(msg.kind==Refresh.GRANT) {
                     LOG.debug("Discarded unmatched equipment refresh {}", msg.request);
                     pending=null;
@@ -151,17 +156,11 @@ public final class ClientSelector extends SelectorProxy {
         }
         View view=granted;
         if(view==null || !valid(view)) return;
-        List<WheelEntry<Integer>> entries=new ArrayList<>();
-        for(int i=0;i<view.spells.length;i++) {
-            Spell spell=view.spells[i];
-            if(spell==null || spell==Spells.none) continue;
-            entries.add(WandView.selectable(view.player,spell)
-                    ? WheelEntry.of(i,spell.getDisplayName()).withTexture(spell.getIcon())
-                    : WheelEntry.of(i,I18n.format("wizardryspellwheel.unknown")).unavailable());
-        }
-        if(entries.isEmpty()) return;
-        press.open(entries,() -> valid(view),choice -> choice.ifPresent(slot -> {
-            if(valid(view) && WandView.selectable(view.player,view.spells[slot]))
+        int prepared = view.selected;
+        SpellEntries choices = new SpellEntries(view.player, prepared, view.spells, view.cooldowns);
+        if(choices.entries.isEmpty()) return;
+        press.open(choices.entries,() -> valid(view) && view.selected == prepared && choices.disclosureMatches(),choice -> choice.ifPresent(slot -> {
+            if(valid(view) && view.selected == prepared && WandView.bound(view.spells[slot]))
                 SelectorChannel.WIRE.sendToServer(new SelectorChannel.Select(view.generation,++sequence,slot));
         }));
     }

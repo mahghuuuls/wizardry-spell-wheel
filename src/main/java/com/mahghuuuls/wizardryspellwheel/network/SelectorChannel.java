@@ -13,7 +13,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 /** The channel announces its revision before a client requests any equipment. */
 public final class SelectorChannel {
-    public static final int REVISION = 1;
+    public static final int REVISION = 3;
     public static final SimpleNetworkWrapper WIRE = NetworkRegistry.INSTANCE.newSimpleChannel("wizwheel_v1");
     private SelectorChannel() {}
 
@@ -56,21 +56,42 @@ public final class SelectorChannel {
     }
 
     public static final class Refresh implements IMessage {
-        public static final int HELLO=0, GRANT=1, RETIRE=2;
+        public static final int HELLO=0, GRANT=1, RETIRE=2, PRESENTATION=3;
         public int kind, revision, position;
         public long request, generation;
         public ItemStack stack = ItemStack.EMPTY;
+        public int[] cooldowns = new int[0];
+        public int selected;
         public Refresh() {}
         public Refresh(int kind,long request,long generation,int position,ItemStack stack) {
             this.kind=kind; this.request=request; this.generation=generation; this.position=position; this.stack=stack.copy(); revision=REVISION;
         }
+        public static Refresh presentation(long request, long generation, int selected, int[] ticks) {
+            Refresh msg = new Refresh(PRESENTATION, request, generation, -1, ItemStack.EMPTY);
+            msg.selected = selected;
+            if (ticks != null) msg.cooldowns = ticks.clone();
+            return msg;
+        }
         public void toBytes(ByteBuf b) {
             b.writeByte(revision).writeByte(kind).writeLong(request).writeLong(generation).writeByte(position);
             if (kind==GRANT) ByteBufUtils.writeItemStack(b,stack);
+            if (kind==PRESENTATION) {
+                b.writeInt(selected).writeInt(cooldowns.length);
+                for (int ticks : cooldowns) b.writeInt(ticks);
+            }
         }
         public void fromBytes(ByteBuf b) {
             revision=b.readUnsignedByte(); if(revision!=REVISION)return; kind=b.readUnsignedByte(); request=b.readLong(); generation=b.readLong(); position=b.readByte();
             stack=kind==GRANT ? ByteBufUtils.readItemStack(b) : ItemStack.EMPTY;
+            if (kind==PRESENTATION) {
+                selected = b.readInt();
+                int length = b.readInt();
+                if (length < 0 || (long) length * Integer.BYTES != b.readableBytes()) {
+                    throw new IllegalArgumentException("Invalid wand timer count");
+                }
+                cooldowns = new int[length];
+                for (int i = 0; i < length; i++) cooldowns[i] = b.readInt();
+            }
         }
     }
 }

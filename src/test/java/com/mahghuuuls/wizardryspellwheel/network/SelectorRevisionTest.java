@@ -43,4 +43,26 @@ class SelectorRevisionTest {
             buffer.release();
         }
     }
+
+    @Test void presentationCarriesItsGenerationPreparedIndexAndSlotTimers() {
+        Bootstrap.register();
+        ByteBuf buffer = Unpooled.buffer();
+        try {
+            int[] serverTicks = {0, 240, 0, 80};
+            SelectorChannel.Refresh msg = SelectorChannel.Refresh.presentation(12, 47, 3, serverTicks);
+            serverTicks[1] = 1800;
+            msg.toBytes(buffer);
+            SelectorChannel.Refresh decoded = new SelectorChannel.Refresh();
+            decoded.fromBytes(buffer);
+            assertEquals(SelectorChannel.Refresh.PRESENTATION, decoded.kind);
+            assertEquals(3, decoded.selected);
+            assertEquals(12, decoded.request);
+            assertEquals(47, decoded.generation);
+            assertArrayEquals(new int[]{0, 240, 0, 80}, decoded.cooldowns);
+            assertTrue(decoded.stack.isEmpty());
+            assertEquals(0, buffer.readableBytes());
+        } finally {
+            buffer.release();
+        }
+    }
 }

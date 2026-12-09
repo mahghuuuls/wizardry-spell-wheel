@@ -1,11 +1,13 @@
 package com.mahghuuuls.wizardryspellwheel.server;
 
 import com.mahghuuuls.wizardryspellwheel.Tags;
+import com.mahghuuuls.wizardryspellwheel.SlotCooldowns;
 import com.mahghuuuls.wizardryspellwheel.WandView;
 import com.mahghuuuls.wizardryspellwheel.network.SelectorChannel;
 import com.mahghuuuls.wizardryspellwheel.network.SelectorChannel.Refresh;
 import electroblob.wizardry.item.ItemWand;
 import electroblob.wizardry.spell.Spell;
+import electroblob.wizardry.util.WandHelper;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -30,6 +32,8 @@ public final class WandAuthority {
         int position;
         ItemStack original;
         Spell[] spells;
+        final SlotCooldowns cooldowns = new SlotCooldowns();
+        int selected;
         boolean acceptsSelection(SelectorChannel.Select message) {
             if (message.revision != SelectorChannel.REVISION || message.sequence <= lastSequence) return false;
             lastSequence = message.sequence;
@@ -68,7 +72,18 @@ public final class WandAuthority {
         if(event.phase!=TickEvent.Phase.END || !(event.player instanceof EntityPlayerMP)) return;
         EntityPlayerMP p=(EntityPlayerMP)event.player;
         Session s=SESSIONS.get(p.connection);
-        if(s!=null && s.original!=null && !s.matches(p)) retire(p,s);
+        if (s == null || s.original == null) return;
+        if (!s.matches(p)) {
+            retire(p, s);
+            return;
+        }
+        int[] current = WandHelper.getCooldowns(s.original);
+        int selected = WandView.selectedIndex(s.original);
+        if (s.selected != selected || !s.cooldowns.sameDisplay(current)) {
+            s.selected = selected;
+            s.cooldowns.reset(current);
+            SelectorChannel.WIRE.sendTo(Refresh.presentation(s.lastRequest, s.generation, selected, current), p);
+        }
     }
 
     private static void retire(EntityPlayerMP player, Session session) {
@@ -95,6 +110,8 @@ public final class WandAuthority {
         }
         s.owner=p; s.world=p.world; s.position=position; s.original=original; s.spells=spells.clone();
         s.generation=NEXT_GENERATION.incrementAndGet();
+        s.selected = WandView.selectedIndex(original);
+        s.cooldowns.reset(WandHelper.getCooldowns(original));
         SelectorChannel.WIRE.sendTo(new Refresh(Refresh.GRANT,msg.request,s.generation,position,original),p);
     }
 
@@ -106,7 +123,7 @@ public final class WandAuthority {
             retire(p,s);
             return;
         }
-        if(!WandView.selectable(p,s.spells[msg.slot])) return;
+        if(!WandView.bound(s.spells[msg.slot])) return;
         ItemStack original=s.original;
         if(((ItemWand)original.getItem()).selectSpell(original,msg.slot)) p.stopActiveHand();
     }

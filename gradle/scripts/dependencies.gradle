@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 apply from: 'gradle/scripts/helpers.gradle'
 
 repositories {
@@ -50,6 +51,19 @@ configurations {
     implementation.extendsFrom shade
 }
 
+def radialityDev = file(providers.gradleProperty('radialityDevJar').getOrElse(
+        '../../dependencies/radiality/0.1.0-dev.10/radiality-0.1.0-dev.10-dev.jar'))
+def verifyRadiality = tasks.register('verifyRadiality') {
+    inputs.file(radialityDev)
+    doLast {
+        def hash = MessageDigest.getInstance('SHA-256').digest(radialityDev.bytes).encodeHex().toString()
+        if (hash != 'a6fe79bd7c4acd59bc297b4ff72f480a3186bb3e92966e6f370a2c40a1b3ad9d') {
+            throw new GradleException("Expected the frozen Radiality 0.1.0-dev.10 developer JAR at " + radialityDev)
+        }
+    }
+}
+tasks.named('compileJava') { dependsOn verifyRadiality }
+
 dependencies {
     // Include StripLatestForgeRequirements by default for the dev env, saves everyone a hassle
     runtimeOnly 'com.cleanroommc:strip-latest-forge-requirements:1.0'
@@ -57,7 +71,7 @@ dependencies {
     runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
 
     runtimeOnly rfg.deobf('com.mahghuuuls.tools:agenttesttoolkit:1.12.0')
-    implementation 'com.mahghuuuls.radiality:radiality:0.1.0-dev.1:dev'
+    implementation files(radialityDev)
     implementation rfg.deobf('curse.maven:electroblobs-wizardry-265642:8320066')
 }
 

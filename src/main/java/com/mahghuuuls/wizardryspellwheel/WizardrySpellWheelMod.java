@@ -13,6 +13,10 @@ public final class WizardrySpellWheelMod {
     @SidedProxy(clientSide="com.mahghuuuls.wizardryspellwheel.client.ClientSelector", serverSide="com.mahghuuuls.wizardryspellwheel.SelectorProxy")
     public static SelectorProxy proxy;
 
+    @Mod.EventHandler public void loaded(net.minecraftforge.fml.common.event.FMLLoadCompleteEvent event) {
+        proxy.finishLoading();
+    }
+
     @Mod.EventHandler public void init(FMLInitializationEvent event) {
         WizardrySupport.initialize(event.getSide().isClient());
         SelectorChannel.register();

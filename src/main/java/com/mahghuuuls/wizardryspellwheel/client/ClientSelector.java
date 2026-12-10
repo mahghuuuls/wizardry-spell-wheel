@@ -74,14 +74,20 @@ public final class ClientSelector extends SelectorProxy {
     }
 
     private boolean enabled;
+    private KeyBinding wheelKey;
 
     @Override public void initialize() {
         enabled = RadialitySupport.initialize() && WizardrySupport.selection;
         if (!enabled) return;
         MinecraftForge.EVENT_BUS.register(this);
-        KeyBinding key=new KeyBinding("key.wizardryspellwheel.open", KeyConflictContext.IN_GAME, Keyboard.KEY_P,"key.categories.wizardryspellwheel");
-        ClientRegistry.registerKeyBinding(key);
-        Radiality.bind(key,this::open);
+        wheelKey=new KeyBinding("key.wizardryspellwheel.open", KeyConflictContext.IN_GAME, Keyboard.KEY_C,"key.categories.wizardryspellwheel");
+        ClientRegistry.registerKeyBinding(wheelKey);
+        Radiality.bind(wheelKey,this::open);
+    }
+
+    @Override public void finishLoading() {
+        if (enabled) AncientWheelPreference.configure(wheelKey, game.gameSettings.keyBindings,
+                () -> peer != null && peer == game.getConnection());
     }
 
     @Override public void receive(Refresh msg, INetHandler handler) {

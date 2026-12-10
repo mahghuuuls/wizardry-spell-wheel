@@ -3,6 +3,7 @@ package com.mahghuuuls.wizardryspellwheel.client;
 import com.mahghuuuls.radiality.api.MarkerStyle;
 import com.mahghuuuls.radiality.api.WheelEntry;
 import com.mahghuuuls.wizardryspellwheel.WandView;
+import com.mahghuuuls.wizardryspellwheel.WizardrySupport;
 import com.mahghuuuls.wizardryspellwheel.SlotCooldowns;
 import electroblob.wizardry.data.WizardData;
 import electroblob.wizardry.registry.Spells;
@@ -31,12 +32,16 @@ final class SpellEntries {
             disclosed[slot] = canSee(spell);
             WheelEntry<Integer> entry;
             if (disclosed[slot]) {
-                entry = WheelEntry.of(slot, spell.getDisplayName()).withTexture(spell.getIcon())
-                        .withCooldown(() -> cooldowns.remaining(slot));
+                String label = WizardrySupport.names ? spell.getDisplayName() :
+                        spell.getRegistryName() == null ? Integer.toString(slot + 1) : spell.getRegistryName().toString();
+                entry = WheelEntry.of(slot, label);
+                if (RadialitySupport.textures && WizardrySupport.icons) entry = entry.withTexture(spell.getIcon());
+                if (RadialitySupport.timers) entry = entry.withCooldown(() -> cooldowns.remaining(slot));
             } else {
-                entry = WheelEntry.of(slot, I18n.format("wizardryspellwheel.unknown")).withTexture(Spells.none.getIcon());
+                entry = WheelEntry.of(slot, I18n.format("wizardryspellwheel.unknown"));
+                if (RadialitySupport.textures && WizardrySupport.icons) entry = entry.withTexture(Spells.none.getIcon());
             }
-            if (slot == selected) entry = entry.withMarker(MarkerStyle.CORNERS, 0xffffcf62);
+            if (RadialitySupport.markers && slot == selected) entry = entry.withMarker(MarkerStyle.CORNERS, 0xffffcf62);
             entries.add(entry);
         }
     }
@@ -49,6 +54,7 @@ final class SpellEntries {
     }
 
     private boolean canSee(Spell spell) {
+        if (!WizardrySupport.discovery) return false;
         if (player.isPotionActive(WizardryPotions.arcane_jammer)) return false;
         WizardData data = WizardData.get(player);
         return player.isCreative() || (data != null && data.hasSpellBeenDiscovered(spell));

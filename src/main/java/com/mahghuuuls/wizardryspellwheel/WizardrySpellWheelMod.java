@@ -14,8 +14,9 @@ public final class WizardrySpellWheelMod {
     public static SelectorProxy proxy;
 
     @Mod.EventHandler public void init(FMLInitializationEvent event) {
+        WizardrySupport.initialize(event.getSide().isClient());
         SelectorChannel.register();
-        MinecraftForge.EVENT_BUS.register(new WandAuthority());
+        if (WizardrySupport.selection) MinecraftForge.EVENT_BUS.register(new WandAuthority());
         proxy.initialize();
     }
 }

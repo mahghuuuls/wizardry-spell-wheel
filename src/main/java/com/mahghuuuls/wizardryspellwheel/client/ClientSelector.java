@@ -8,7 +8,7 @@ import com.mahghuuuls.wizardryspellwheel.WandView;
 import com.mahghuuuls.wizardryspellwheel.network.SelectorChannel;
 import com.mahghuuuls.wizardryspellwheel.network.SelectorChannel.Refresh;
 import electroblob.wizardry.spell.Spell;
-import electroblob.wizardry.util.WandHelper;
+import com.mahghuuuls.wizardryspellwheel.WizardrySupport;
 import java.util.Arrays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -73,7 +73,11 @@ public final class ClientSelector extends SelectorProxy {
         }
     }
 
+    private boolean enabled;
+
     @Override public void initialize() {
+        enabled = RadialitySupport.initialize() && WizardrySupport.selection;
+        if (!enabled) return;
         MinecraftForge.EVENT_BUS.register(this);
         KeyBinding key=new KeyBinding("key.wizardryspellwheel.open", KeyConflictContext.IN_GAME, Keyboard.KEY_P,"key.categories.wizardryspellwheel");
         ClientRegistry.registerKeyBinding(key);
@@ -81,6 +85,7 @@ public final class ClientSelector extends SelectorProxy {
     }
 
     @Override public void receive(Refresh msg, INetHandler handler) {
+        if (!enabled) return;
         game.addScheduledTask(() -> {
             if(game.getConnection()!=handler) return;
             if(msg.revision!=SelectorChannel.REVISION) {
@@ -104,7 +109,7 @@ public final class ClientSelector extends SelectorProxy {
                     // Apply the authoritative snapshot and attach its generation in the same client task.
                     peer.handleSetSlot(new SPacketSetSlot(-2,msg.position,msg.stack));
                     granted=new View(game.player,msg.position,msg.generation);
-                    granted.cooldowns.reset(WandHelper.getCooldowns(msg.stack));
+                    granted.cooldowns.reset(WizardrySupport.cooldowns(msg.stack));
                     granted.selected = WandView.selectedIndex(msg.stack);
                     pending=null;
                 } else if (msg.kind == Refresh.PRESENTATION && granted != null && granted.generation == msg.generation

@@ -7,7 +7,7 @@ import com.mahghuuuls.wizardryspellwheel.network.SelectorChannel;
 import com.mahghuuuls.wizardryspellwheel.network.SelectorChannel.Refresh;
 import electroblob.wizardry.item.ItemWand;
 import electroblob.wizardry.spell.Spell;
-import electroblob.wizardry.util.WandHelper;
+import com.mahghuuuls.wizardryspellwheel.WizardrySupport;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -77,7 +77,7 @@ public final class WandAuthority {
             retire(p, s);
             return;
         }
-        int[] current = WandHelper.getCooldowns(s.original);
+        int[] current = WizardrySupport.cooldowns(s.original);
         int selected = WandView.selectedIndex(s.original);
         if (s.selected != selected || !s.cooldowns.sameDisplay(current)) {
             s.selected = selected;
@@ -111,7 +111,7 @@ public final class WandAuthority {
         s.owner=p; s.world=p.world; s.position=position; s.original=original; s.spells=spells.clone();
         s.generation=NEXT_GENERATION.incrementAndGet();
         s.selected = WandView.selectedIndex(original);
-        s.cooldowns.reset(WandHelper.getCooldowns(original));
+        s.cooldowns.reset(WizardrySupport.cooldowns(original));
         SelectorChannel.WIRE.sendTo(new Refresh(Refresh.GRANT,msg.request,s.generation,position,original),p);
     }
 

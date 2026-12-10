@@ -4,7 +4,6 @@ import electroblob.wizardry.item.ItemWand;
 import electroblob.wizardry.item.ISpellCastingItem;
 import electroblob.wizardry.registry.Spells;
 import electroblob.wizardry.spell.Spell;
-import electroblob.wizardry.util.WandHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
@@ -28,6 +27,6 @@ public final class WandView {
     }
 
     public static int selectedIndex(ItemStack wand) {
-        return wand.hasTagCompound() ? wand.getTagCompound().getInteger(WandHelper.SELECTED_SPELL_KEY) : -1;
+        return wand.hasTagCompound() ? wand.getTagCompound().getInteger(WizardrySupport.selectedKey) : -1;
     }
 }

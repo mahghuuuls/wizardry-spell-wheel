@@ -5,13 +5,17 @@ import com.mahghuuuls.radiality.api.WheelEntry;
 import com.mahghuuuls.wizardryspellwheel.WandView;
 import com.mahghuuuls.wizardryspellwheel.WizardrySupport;
 import com.mahghuuuls.wizardryspellwheel.SlotCooldowns;
+import electroblob.wizardry.constants.Element;
 import electroblob.wizardry.data.WizardData;
 import electroblob.wizardry.registry.Spells;
 import electroblob.wizardry.registry.WizardryPotions;
 import electroblob.wizardry.spell.Spell;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.util.text.Style;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.entity.player.EntityPlayer;
 
 /** A compact menu keeps the original wand indices for selection, decoration and cooldowns. */
@@ -35,6 +39,10 @@ final class SpellEntries {
                 String label = WizardrySupport.names ? spell.getDisplayName() :
                         spell.getRegistryName() == null ? Integer.toString(slot + 1) : spell.getRegistryName().toString();
                 entry = WheelEntry.of(slot, label);
+                if (RadialitySupport.aimColors && WizardrySupport.schoolColors) {
+                    Integer rgb = schoolColor(spell);
+                    if (rgb != null) entry = entry.withAimColor(rgb);
+                }
                 if (RadialitySupport.textures && WizardrySupport.icons) entry = entry.withTexture(spell.getIcon());
                 if (RadialitySupport.timers) entry = entry.withCooldown(() -> cooldowns.remaining(slot));
             } else {
@@ -44,6 +52,15 @@ final class SpellEntries {
             if (RadialitySupport.markers && slot == selected) entry = entry.withMarker(MarkerStyle.CORNERS, 0xffffcf62);
             entries.add(entry);
         }
+    }
+
+    private static Integer schoolColor(Spell spell) {
+        Element school = spell.getElement();
+        Style style = school == null ? null : school.getColour();
+        TextFormatting color = style == null ? null : style.getColor();
+        if (color == null || !color.isColor()) return null;
+        char code = Character.forDigit(color.getColorIndex(), 16);
+        return Minecraft.getMinecraft().fontRenderer.getColorCode(code);
     }
 
     boolean disclosureMatches() {

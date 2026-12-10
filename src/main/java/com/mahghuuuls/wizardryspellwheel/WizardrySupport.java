@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 
 public final class WizardrySupport {
     private WizardrySupport() {}
-    public static boolean selection, discovery, icons, names;
+    public static boolean selection, discovery, icons, names, schoolColors;
     private static boolean timers;
     static String selectedKey;
 
@@ -45,6 +45,9 @@ public final class WizardrySupport {
         timers = integration.feature("slot cooldowns", () -> Integration.method(WandHelper.class, "getCooldowns", true, int[].class, ItemStack.class));
         if (client) {
             icons = integration.feature("spell icons", () -> Integration.method(Spell.class, "getIcon", false, net.minecraft.util.ResourceLocation.class));
+            schoolColors = integration.feature("spell school colors", () ->
+                    Integration.method(Spell.class, "getElement", false, electroblob.wizardry.constants.Element.class)
+                    && Integration.method(electroblob.wizardry.constants.Element.class, "getColour", false, net.minecraft.util.text.Style.class));
             names = integration.feature("spell names", () -> Integration.method(Spell.class, "getDisplayName", false, String.class));
             discovery = integration.feature("spell identification", () -> WizardryPotions.arcane_jammer != null
                     && Integration.method(WizardData.class, "get", true, WizardData.class, EntityPlayer.class)

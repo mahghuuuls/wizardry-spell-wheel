@@ -52,13 +52,13 @@ configurations {
 }
 
 def radialityDev = file(providers.gradleProperty('radialityDevJar').getOrElse(
-        '../../dependencies/radiality/0.1.0-dev.10/radiality-0.1.0-dev.10-dev.jar'))
+        '../../dependencies/radiality/0.1.0-dev.11/radiality-0.1.0-dev.11-dev.jar'))
 def verifyRadiality = tasks.register('verifyRadiality') {
     inputs.file(radialityDev)
     doLast {
         def hash = MessageDigest.getInstance('SHA-256').digest(radialityDev.bytes).encodeHex().toString()
-        if (hash != 'a6fe79bd7c4acd59bc297b4ff72f480a3186bb3e92966e6f370a2c40a1b3ad9d') {
-            throw new GradleException("Expected the frozen Radiality 0.1.0-dev.10 developer JAR at " + radialityDev)
+        if (hash != 'ced6a9b142a96f29d165c2a42b923f3d8a693ca347ff7a937e41d59573ee23e5') {
+            throw new GradleException("Expected the frozen Radiality 0.1.0-dev.11 developer JAR at " + radialityDev)
         }
     }
 }

@@ -1,6 +1,6 @@
 # Wizardry Spell Wheel
 
-A Minecraft 1.12.2 addon for [Electroblob's Wizardry](https://www.curseforge.com/minecraft/mc-mods/electroblobs-wizardry) and [Radiality](https://github.com/mahghuuuls/radiality). Hold C to browse the spells bound to a wand and release to prepare one. Right-click separately to cast. A main-hand wand takes priority, and an ordinary main-hand item permits an offhand wand. The server checks the original wand and hand before accepting the selection.
+A Minecraft 1.12.2 addon for [Electroblob's Wizardry](https://www.curseforge.com/minecraft/mc-mods/electroblobs-wizardry) and [Radiality](https://www.curseforge.com/minecraft/mc-mods/radiality). Hold C to browse the spells bound to a wand and release to prepare one. Right-click separately to cast. A main-hand wand takes priority, and an ordinary main-hand item permits an offhand wand. The server checks the original wand and hand before accepting the selection.
 
 Gold corners mark the prepared spell. A discovered spell uses its school's color when aimed and can display its remaining cooldown. An undiscovered spell keeps its name, school, and timer hidden. Empty slots are omitted.
 

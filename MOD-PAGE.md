@@ -25,7 +25,7 @@ A main-hand wand takes priority. The wheel also supports an offhand wand when th
 
 ## Multiplayer installation
 
-Multiplayer requires Wizardry Spell Wheel, [Radiality](https://github.com/mahghuuuls/radiality), and Electroblob's Wizardry on both client and server. Wizardry's normal spell controls remain available on servers without wheel support.
+Multiplayer requires Wizardry Spell Wheel, [Radiality](https://www.curseforge.com/minecraft/mc-mods/radiality), and Electroblob's Wizardry on both client and server. Wizardry's normal spell controls remain available on servers without wheel support.
 
 ## Ancient Spellcraft
 

@@ -1,19 +1,17 @@
 # Wizardry Spell Wheel
 
-Aiming at an identified spell colors the slice and its name using Wizardry's school color. Unidentified spells keep the ordinary aim color and the Undiscovered label.
+A Minecraft 1.12.2 addon for [Electroblob's Wizardry](https://www.curseforge.com/minecraft/mc-mods/electroblobs-wizardry) and [Radiality](https://github.com/mahghuuuls/radiality). Hold C to browse the spells bound to a wand and release to prepare one. Right-click separately to cast. A main-hand wand takes priority, and an ordinary main-hand item permits an offhand wand. The server checks the original wand and hand before accepting the selection.
 
-For Minecraft 1.12.2, install Wizardry Spell Wheel, Radiality and Electroblob's Wizardry on the client and the server. This build uses Radiality 0.1.0-dev.11 and Wizardry 4.3.19. Server support checks that the wand you started with is still in the original hand before accepting a spell choice. On a Wizardry server without a compatible selector, use Wizardry's normal shortcuts and casting.
+Gold corners mark the prepared spell. A discovered spell uses its school's color when aimed and can display its remaining cooldown. An undiscovered spell keeps its name, school, and timer hidden. Empty slots are omitted.
 
-Hold C, aim at a bound spell and release to prepare it. Return to the center before release to cancel. A separate right-click uses the prepared spell when Wizardry allows it.
+For multiplayer, install the addon, Radiality, and Electroblob's Wizardry 4.3.19 or later on both sides. Clients on servers without selector support can still use Wizardry's normal controls.
 
 ## Ancient Spellcraft
 
-On a compatible server, Wizardry Spell Wheel takes over spell-wheel input by default. Ancient Spellcraft keeps its saved key and configuration. To use its wheel, set `replaceAncientSpellWheel=false` in `config/wizardryspellwheel-client.cfg` and restart Minecraft. If both wheels share a shortcut, Ancient receives it. Assign different keys in Controls to use both. Ancient also keeps its shortcut when the server cannot run Wizardry Spell Wheel.
-
-Existing profiles keep their saved bindings. Choose C in Controls or reset the Wizardry Spell Wheel binding to use the new default.
+The wheel uses its own binding in Controls. Existing profiles keep their saved bindings. On servers with wheel support, it suppresses [Ancient Spellcraft](https://www.curseforge.com/minecraft/mc-mods/ancient-spellcraft)'s wheel by default. Ancient's key and config stay saved. To use its wheel, change the existing line to `B:replaceAncientSpellWheel=false` in `config/wizardryspellwheel-client.cfg` and restart Minecraft. With replacement off, Ancient's enabled wheel receives a shared key. Assign different keys to use both.
 
 ## Building from source
 
-The build uses the frozen Radiality 0.1.0-dev.11 developer JAR. In the workflow checkout, Gradle finds it under `../../dependencies/radiality/0.1.0-dev.11/`. For a standalone checkout, pass `-PradialityDevJar=/absolute/path/radiality-0.1.0-dev.11-dev.jar` to the wrapper. Gradle verifies the developer JAR checksum.
+Use the matching Radiality developer JAR specified by [the dependency script](gradle/scripts/dependencies.gradle). The workspace build locates it automatically. A standalone checkout can supply `-PradialityDevJar=/absolute/path/to/the-matching-dev.jar`. Gradle checks the SHA-256. Build with `./gradlew clean build` or `.\gradlew.bat clean build`. The plain JAR in `build/libs/` is the distributable.
 
-Build with `./gradlew clean build` (Windows: `.\gradlew.bat clean build`). Find the reobfuscated mod JAR in `build/libs/`.
+[Player description](MOD-PAGE.md) | [Changelog](CHANGELOG.md) | [MIT license](LICENSE) | [Third-party notices](THIRD-PARTY-NOTICES.md)

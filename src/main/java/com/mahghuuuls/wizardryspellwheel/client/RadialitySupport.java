@@ -17,7 +17,7 @@ final class RadialitySupport {
     static boolean textures, markers, timers, aimColors;
 
     static boolean initialize() {
-        Integration integration = new Integration("radiality", "0.1.0-dev.11");
+        Integration integration = new Integration("radiality", "1.0.0");
         boolean wheels = integration.feature("wheel input and presentation", () ->
                 Integration.method(Radiality.class, "bind", true, void.class, KeyBinding.class, Consumer.class)
                 && Integration.method(WheelPress.class, "open", false, Optional.class, List.class, BooleanSupplier.class, Consumer.class)

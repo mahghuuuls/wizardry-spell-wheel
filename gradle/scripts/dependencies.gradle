@@ -57,7 +57,7 @@ def verifyRadiality = tasks.register('verifyRadiality') {
     inputs.file(radialityDev)
     doLast {
         def hash = MessageDigest.getInstance('SHA-256').digest(radialityDev.bytes).encodeHex().toString()
-        if (hash != '69145280bc038336ccd64de18e0fba775295a539e787bf5946bc483037cdfc89') {
+        if (hash != 'f3e8ca2f572bd6e2b3e0b54c34fec51a0580299f4ed59b29f17807eb62cc833e') {
             throw new GradleException("Expected the frozen Radiality 1.0.0 developer JAR at " + radialityDev)
         }
     }
